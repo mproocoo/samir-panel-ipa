@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="color-scheme" content="dark">
+<title>SAMIR JAKOUBI PANEL</title>
+<style>
+  :root {
+    --bg: #02060d;
+    --card: rgba(5, 16, 29, 0.94);
+    --border: rgba(0, 218, 255, 0.56);
+    --cyan: #00d8ff;
+    --cyan-bright: #72efff;
+    --glow: rgba(0, 216, 255, 0.48);
+    --glow-strong: rgba(0, 225, 255, 0.78);
+    --text: #ffffff;
+    --muted: #98bad0;
+    --ok: #00f582;
+    --glow-ok: rgba(0, 245, 130, 0.48);
+  }
+
+  html, body, input {
+    color-scheme: dark;
+  }
+
+  * {
+    box-sizing: border-box; margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  input { -webkit-user-select: text; user-select: text; }
+
+  @keyframes gridMoveDown {
+    0% { transform: translate3d(0, 0, 0); }
+    100% { transform: translate3d(0, 32px, 0); }
+  }
+
+  @keyframes spinArc {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes shimmerSubtle {
+    0% { transform: translate3d(-170%, 0, 0) skewX(-18deg); opacity: 0; }
+    30% { opacity: 0.34; }
+    55% { opacity: 0.48; }
+    100% { transform: translate3d(270%, 0, 0) skewX(-18deg); opacity: 0; }
+  }
+
+  @keyframes iosAlertIn {
+    0% { opacity: 0; transform: scale(1.04); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes iosAlertOut {
+    0% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(0.97); }
+  }
+
+  body {
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(circle at 50% 0%, rgba(0, 216, 255, 0.28) 0%, rgba(0, 120, 180, 0.08) 38%, transparent 70%),
+      radial-gradient(circle at 85% 25%, rgba(73, 231, 255, 0.12) 0%, transparent 45%);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: -32px 0 0 0;
+    background-image:
+      linear-gradient(rgba(0, 216, 255, 0.075) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 216, 255, 0.075) 1px, transparent 1px);
+    background-size: 32px 32px;
+    animation: gridMoveDown 4.2s linear infinite;
+    pointer-events: none;
+    z-index: 0;
+    will-change: transform;
+  }
+
+  body > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .neon-shine {
+    position: relative;
+    overflow: hidden;
+    box-shadow:
+      0 0 24px rgba(0, 216, 255, 0.34),
+      0 0 48px rgba(0, 160, 255, 0.14),
+      inset 0 0 18px rgba(0, 216, 255, 0.14);
+  }
+  .neon-shine::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 42%;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.06) 42%,
+      rgba(180, 248, 255, 0.24) 50%,
+      rgba(255, 255, 255, 0.06) 58%,
+      transparent 100%
+    );
+    animation: shimmerSubtle 6.4s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 1;
+    will-change: transform, opacity;
+  }
+  .neon-shine > * {
+    position: relative;
+    z-index: 2;
+  }
+
+  #offline-screen {
+    display: none; position: fixed; inset: 0; z-index: 99999;
+    background: rgba(2, 6, 13, 0.96);
+    flex-direction: column; align-items: center; justify-content: center;
+    padding: 28px; text-align: center;
+  }
+  #offline-screen.show { display: flex; }
+  .offline-card {
+    width: 100%; max-width: 340px;
+    background: var(--card);
+    border: 1.5px solid var(--cyan-bright);
+    border-radius: 22px;
+    padding: 30px 22px;
+  }
+  .offline-icon {
+    width: 54px; height: 54px; margin: 0 auto 16px;
+    color: var(--cyan-bright); fill: currentColor;
+    filter: drop-shadow(0 0 16px var(--cyan-bright));
+  }
+  .offline-title {
+    font-size: 18px; font-weight: 800; line-height: 1.5;
+    color: var(--cyan-bright);
+    text-shadow: 0 0 14px rgba(0, 216, 255, 0.45);
+    margin-bottom: 22px;
+  }
+  .offline-btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; padding: 15px 18px; border-radius: 16px;
+    background: linear-gradient(90deg, #009fd4 0%, #00dcff 50%, #72efff 100%);
+    color: #021018; font-size: 15px; font-weight: 900; text-decoration: none;
+  }
+
+  #login-screen {
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    min-height: 100vh; padding: 60px 22px 26px; text-align: center;
+  }
+  .login-center {
+    width: 100%; max-width: 360px;
+    display: flex; flex-direction: column; align-items: center;
+    margin: auto 0;
+  }
+  .avatar-wrap {
+    position: relative; width: 124px; height: 124px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 22px;
+  }
+  .avatar-arc {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    animation: spinArc 2.8s linear infinite;
+    filter: drop-shadow(0 0 18px var(--cyan-bright));
+    will-change: transform;
+  }
+  .avatar-ring {
+    width: 106px; height: 106px; border-radius: 50%;
+    border: 1.5px solid var(--cyan-bright);
+    display: flex; align-items: center; justify-content: center;
+    background: #040911; overflow: hidden; z-index: 1; position: relative;
+    box-shadow: 0 0 32px var(--glow-strong), inset 0 0 12px rgba(0, 216, 255, 0.25);
+  }
+  .brand {
+    font-size: 28px; font-weight: 900; letter-spacing: 2.2px;
+    text-shadow: 0 0 24px rgba(0, 225, 255, 0.52), 0 1px 2px rgba(0, 0, 0, 0.9);
+  }
+  .sub {
+    font-size: 12px; color: var(--cyan-bright); letter-spacing: 3.4px;
+    margin: 8px 0 32px; font-weight: 800;
+    text-shadow: 0 0 14px rgba(0, 216, 255, 0.55);
+  }
+
+  .input-box {
+    width: 100%; padding: 18px 20px;
+    border-radius: 18px; border: 1.5px solid var(--border);
+    background: rgba(5, 16, 28, 0.94); color: #ffffff; font-size: 16px; font-weight: 600;
+    text-align: left; letter-spacing: 0.6px; outline: none;
+    transition: border-color 0.12s ease, box-shadow 0.12s ease;
+  }
+  .input-box::placeholder { color: #7ca0b5; }
+  .input-box:focus {
+    border-color: var(--cyan-bright);
+    box-shadow: 0 0 30px var(--glow-strong), inset 0 0 12px rgba(0, 216, 255, 0.18);
+  }
+
+  .btn-unlock {
+    width: 100%; padding: 18px; border: none; border-radius: 18px;
+    background: linear-gradient(90deg, #0088b8 0%, #00d2ff 50%, #72efff 100%);
+    color: #02121a;
+    font-weight: 900; letter-spacing: 2.2px; font-size: 16px; cursor: pointer;
+    margin-bottom: 16px; transition: transform 0.06s ease, filter 0.12s ease;
+    box-shadow: 0 0 28px var(--glow-strong);
+  }
+  .btn-unlock:active { transform: scale(0.98); filter: brightness(1.08); }
+
+  .owner-channel-btn {
+    width: 100%;
+    padding: 19px 18px;
+    border-radius: 18px;
+    border: 1.5px solid var(--border);
+    background: rgba(4, 15, 26, 0.95);
+    text-decoration: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+    transition: border-color 0.14s ease, box-shadow 0.14s ease;
+  }
+  .owner-channel-btn:hover {
+    border-color: var(--cyan-bright);
+    box-shadow: 0 0 34px var(--glow-strong);
+  }
+  .owner-title {
+    font-size: 14px; font-weight: 900; letter-spacing: 2px;
+    color: #ffffff;
+    text-shadow: 0 0 12px rgba(255, 255, 255, 0.35);
+  }
+  .owner-sub {
+    font-size: 14px; font-weight: 700; letter-spacing: 0.4px;
+    color: var(--cyan-bright);
+    text-shadow: 0 0 12px rgba(0, 216, 255, 0.45);
+  }
+
+  .footer-credit {
+    width: 100%;
+    text-align: center;
+    font-size: 15px;
+    font-style: italic;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    color: var(--cyan-bright);
+    text-shadow: 0 0 18px rgba(0, 225, 255, 0.65);
+    padding-top: 16px;
+  }
+
+  .alert-backdrop {
+    display: none; position: fixed; inset: 0; z-index: 9999;
+    background: rgba(0, 0, 0, 0.62);
+    align-items: center; justify-content: center; padding: 24px;
+    opacity: 0; transition: opacity 0.03s linear;
+  }
+  .alert-backdrop.show {
+    display: flex;
+    opacity: 1;
+  }
+  .alert-backdrop.closing {
+    opacity: 0;
+    transition: opacity 0.03s linear;
+  }
+  .ios-default-alert {
+    width: 100%; max-width: 274px;
+    background: rgba(25, 30, 38, 0.98);
+    border: 1px solid rgba(0, 216, 255, 0.35);
+    border-radius: 14px; overflow: hidden; text-align: center;
+    direction: ltr;
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72), 0 0 24px rgba(0, 216, 255, 0.22);
+    animation: iosAlertIn 0.04s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  }
+  .alert-backdrop.closing .ios-default-alert {
+    animation: iosAlertOut 0.03s linear forwards;
+  }
+  .ios-default-body { padding: 20px 16px 18px; }
+  .ios-default-title {
+    font-size: 17px; font-weight: 700; line-height: 1.3;
+    letter-spacing: -0.2px; color: #ffffff;
+  }
+  .ios-default-msg {
+    font-size: 13px; font-weight: 400; line-height: 1.38;
+    letter-spacing: -0.1px; color: rgba(255, 255, 255, 0.9);
+    margin-top: 5px;
+  }
+  .ios-default-actions {
+    display: flex;
+    border-top: 0.5px solid rgba(255, 255, 255, 0.16);
+  }
+  .ios-default-btn {
+    flex: 1; height: 44px;
+    background: transparent;
+    border: none;
+    color: #38a2ff; font-size: 17px; font-weight: 700;
+    letter-spacing: -0.2px; cursor: pointer;
+  }
+  .ios-default-btn:active {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  #main-app { display: none; padding: 20px 16px 36px; max-width: 500px; margin: 0 auto; }
+  .header { display: flex; align-items: center; justify-content: flex-start; margin-bottom: 22px; }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+
+  .mini-avatar-wrap {
+    position: relative; width: 68px; height: 68px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .mini-avatar-arc {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    animation: spinArc 2.8s linear infinite;
+    filter: drop-shadow(0 0 12px var(--cyan-bright));
+    will-change: transform;
+  }
+  .mini-avatar {
+    width: 56px; height: 56px; border-radius: 50%; border: 1.5px solid var(--cyan-bright);
+    overflow: hidden; z-index: 1; background: #040911; position: relative;
+    box-shadow: 0 0 22px var(--glow-strong);
+  }
+
+  .logo-img {
+    width: 100%; height: 100%; object-fit: cover;
+    pointer-events: none; display: block;
+    image-rendering: -webkit-optimize-contrast;
+    filter: contrast(1.1) saturate(1.06) brightness(1.04);
+    transform: translateZ(0);
+  }
+  .logo-fallback {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.18), rgba(0,0,0,0.92));
+    color: var(--cyan-bright); font-weight: 900; letter-spacing: 1px;
+  }
+  .avatar-ring .logo-fallback { font-size: 24px; }
+  .mini-avatar .logo-fallback { font-size: 16px; }
+
+  .h-title {
+    font-size: 20px; font-weight: 900; letter-spacing: 0.9px;
+    text-shadow: 0 0 16px rgba(0, 225, 255, 0.35);
+  }
+  .h-sub {
+    font-size: 11px; color: var(--cyan-bright); letter-spacing: 2px; font-weight: 700;
+    text-shadow: 0 0 10px rgba(0, 216, 255, 0.45);
+  }
+
+  .status-card {
+    background: var(--card); border: 1.5px solid var(--border);
+    border-radius: 20px; padding: 20px; margin-bottom: 22px;
+  }
+  .status-title {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    font-size: 12px; color: var(--cyan-bright); font-weight: 900; letter-spacing: 2px; margin-bottom: 14px;
+    text-shadow: 0 0 12px rgba(0, 216, 255, 0.5);
+  }
+  .row {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 12px 0; border-bottom: 1px solid rgba(0, 216, 255, 0.12); font-size: 14px;
+  }
+  .row:last-child { border-bottom: none; }
+  .row-left { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+  .row strong { text-align: end; font-weight: 800; text-shadow: 0 0 10px rgba(255, 255, 255, 0.18); }
+  .muted { color: var(--muted); font-weight: 700; }
+
+  .neon-icon {
+    width: 22px; height: 22px; flex-shrink: 0;
+    color: var(--cyan-bright); fill: currentColor;
+    filter: drop-shadow(0 0 12px var(--cyan-bright));
+  }
+  .support-icon {
+    width: 24px; height: 24px; flex-shrink: 0;
+    color: var(--ok); fill: currentColor;
+    filter: drop-shadow(0 0 13px var(--ok));
+  }
+  .badge-supported {
+    background: var(--glow-ok); color: var(--ok);
+    padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 900;
+    box-shadow: 0 0 14px rgba(0, 245, 130, 0.35);
+  }
+
+  .sec-bar { display: flex; justify-content: space-between; font-size: 12px; font-weight: 900; margin-bottom: 14px; letter-spacing: 1px; }
+  .sec-bar .l { color: var(--cyan-bright); text-shadow: 0 0 10px rgba(0, 216, 255, 0.45); }
+  .sec-bar .r { color: var(--muted); }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+  .card {
+    background: var(--card); border: 1.5px solid var(--border);
+    border-radius: 18px; padding: 18px 15px; cursor: pointer;
+    transition: transform 0.08s ease, border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+  }
+  .card:active { transform: scale(0.97); }
+  .card.active {
+    border-color: var(--cyan-bright);
+    box-shadow: 0 0 34px var(--glow-strong), inset 0 0 22px rgba(0, 225, 255, 0.24);
+    background: rgba(0, 216, 255, 0.12);
+  }
+  .top { display: flex; justify-content: flex-end; margin-bottom: 12px; font-size: 13px; font-weight: 900; }
+  .state { color: var(--muted); }
+  .card.active .state { color: var(--cyan-bright); text-shadow: 0 0 14px var(--cyan-bright); }
+  .name { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
+  .tag { font-size: 10px; color: var(--cyan); letter-spacing: 1px; margin-bottom: 12px; font-weight: 800; }
+  .foot { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 8px; font-weight: 700; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .card.active .dot { background: var(--cyan-bright); box-shadow: 0 0 14px var(--cyan-bright); }
+
+  .ready-note {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    font-size: 11px; font-weight: 900; letter-spacing: 1.2px;
+    color: var(--cyan-bright); margin: 4px 0 22px;
+    text-shadow: 0 0 12px rgba(0, 216, 255, 0.45);
+  }
+  .ready-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--cyan-bright); box-shadow: 0 0 14px var(--cyan-bright);
+  }
+
+  .section-label {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; font-weight: 900; letter-spacing: 1.4px;
+    color: var(--cyan-bright); margin-bottom: 12px;
+    text-shadow: 0 0 12px rgba(0, 216, 255, 0.45);
+  }
+  .launch-card {
+    background: var(--card); border: 1.5px solid var(--border);
+    border-radius: 18px; padding: 16px 14px; cursor: pointer;
+    transition: transform 0.08s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+  }
+  .launch-card:active { transform: scale(0.97); }
+  .launch-card.locked { opacity: 0.72; cursor: default; }
+  .launch-icon {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: rgba(0, 216, 255, 0.18); border: 1px solid var(--cyan-bright);
+    color: var(--cyan-bright); display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 900; margin-bottom: 12px;
+    box-shadow: 0 0 12px rgba(0, 216, 255, 0.35);
+  }
+  .launch-title { font-size: 14px; font-weight: 900; letter-spacing: 0.6px; margin-bottom: 4px; }
+  .launch-sub { font-size: 11px; color: var(--muted); font-weight: 700; }
+  .launch-sub.locked-txt { color: #ff6988; }
+
+  .btn-clean {
+    width: 100%; padding: 17px; border-radius: 16px; border: 1.5px solid var(--border);
+    background: var(--card); color: #fff; font-weight: 900; cursor: pointer; margin-bottom: 14px;
+    letter-spacing: 0.8px; font-size: 15px; transition: transform 0.06s ease;
+  }
+  .btn-clean:active { transform: scale(0.98); }
+  .pill {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 15px 18px; border-radius: 16px; border: 1.5px solid var(--border);
+    background: var(--card); font-size: 11px; font-weight: 900; letter-spacing: 0.9px;
+    margin-bottom: 24px;
+  }
+
+  .bottom-brand-block {
+    text-align: center;
+    padding-top: 4px;
+  }
+  .bottom-brand-main {
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: #ffffff;
+    text-shadow: 0 0 12px rgba(255, 255, 255, 0.3);
+    margin-bottom: 6px;
+  }
+  .bottom-brand-sub {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    color: var(--cyan-bright);
+    text-shadow: 0 0 12px rgba(0, 216, 255, 0.5);
+    margin-bottom: 14px;
+  }
+  .bottom-channel-btn {
+    width: 100%;
+    display: flex; align-items: center; justify-content: flex-start; gap: 14px;
+    padding: 16px 20px; border-radius: 999px;
+    border: 1.5px solid var(--cyan-bright);
+    background: rgba(5, 18, 32, 0.96);
+    color: var(--cyan-bright); text-decoration: none;
+    font-size: 14px; font-weight: 900; letter-spacing: 1.6px;
+    box-shadow: 0 0 28px rgba(0, 225, 255, 0.48), inset 0 0 16px rgba(0, 216, 255, 0.18);
+    transition: box-shadow 0.14s ease;
+  }
+  .bottom-channel-btn:hover {
+    box-shadow: 0 0 38px var(--glow-strong);
+  }
+  .tg-svg {
+    width: 22px; height: 22px; flex-shrink: 0;
+    fill: var(--cyan-bright);
+    filter: drop-shadow(0 0 12px var(--cyan-bright));
+  }
+</style>
+</head>
+<body data-theme="blue">
+
+  <div id="offline-screen" role="dialog" aria-modal="true">
+    <div class="offline-card neon-shine">
+      <svg class="offline-icon" viewBox="0 0 24 24">
+        <path d="M23.64 7c-.45-.34-4.93-4-11.64-4-1.5 0-2.89.19-4.15.48L18.18 13.8 23.64 7zm-6.6 8.22L3.27 1.44 2 2.72l2.05 2.06C1.91 5.76.59 6.82.36 7l11.63 14.49.01.01.01-.01 3.9-4.86 3.32 3.32 1.27-1.27-3.46-3.46z"/>
+      </svg>
+      <div class="offline-title">Please enable internet or network connection</div>
+      <a href="https://t.me/zetrdv" target="_blank" rel="noopener" class="offline-btn neon-shine">
+        <span>OWNER CHANNEL</span>
+        <span>↗</span>
+      </a>
+    </div>
+  </div>
+
+  <div id="login-screen">
+    <div class="login-center">
+      <div class="avatar-wrap">
+        <svg class="avatar-arc" viewBox="0 0 124 124">
+          <circle cx="62" cy="62" r="57" fill="none" stroke="var(--cyan-bright)" stroke-width="4" stroke-dasharray="105 260" stroke-linecap="round"/>
+        </svg>
+        <div class="avatar-ring" data-logo-slot></div>
+      </div>
+
+      <div class="brand">SAMIR JAKOUBI</div>
+      <div class="sub">PATCH CONTROL CENTER</div>
+
+      <div class="neon-shine" style="width:100%;border-radius:18px;margin-bottom:16px;">
+        <input type="text" id="access-key" class="input-box" placeholder="Enter the subscription key" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+      </div>
+
+      <button type="button" class="btn-unlock neon-shine" onclick="unlockPanel()">UNLOCK</button>
+
+      <a href="https://t.me/zetrdv" target="_blank" rel="noopener" class="owner-channel-btn neon-shine" style="border-radius:18px;justify-content:center;flex-direction:column;gap:5px;">
+        <span class="owner-title">OWNER CHANNEL</span>
+        <span class="owner-sub">Join Our Telegram Channel</span>
+      </a>
+    </div>
+
+    <div class="footer-credit">𝑆𝑎𝑚𝑖𝑟 | 𝑅𝑒𝑑𝑇𝑒𝑎𝑚</div>
+  </div>
+
+  <div id="alert-backdrop" class="alert-backdrop" role="dialog" aria-modal="true">
+    <div class="ios-default-alert">
+      <div class="ios-default-body">
+        <div id="alert-title" class="ios-default-title">Incorrect Access Key</div>
+        <div id="alert-msg" class="ios-default-msg">The access key is not valid. Please try again.</div>
+      </div>
+      <div id="alert-actions" class="ios-default-actions">
+        <button type="button" class="ios-default-btn" onclick="closeAlert()">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="main-app">
+    <div class="header">
+      <div class="header-left">
+        <div class="mini-avatar-wrap">
+          <svg class="mini-avatar-arc" viewBox="0 0 68 68">
+            <circle cx="34" cy="34" r="31" fill="none" stroke="var(--cyan-bright)" stroke-width="3.4" stroke-dasharray="55 140" stroke-linecap="round"/>
+          </svg>
+          <div class="mini-avatar" data-logo-slot></div>
+        </div>
+        <div>
+          <div class="h-title">SAMIR JAKOUBI</div>
+          <div class="h-sub">PATCH CONTROL CENTER</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="status-card neon-shine">
+      <div class="status-title">
+        <svg class="neon-icon" style="width:16px;height:16px;" viewBox="0 0 24 24">
+          <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
+        </svg>
+        <span>DEVICE STATUS</span>
+      </div>
+
+      <div class="row">
+        <div class="row-left">
+          <svg id="os-icon" class="neon-icon" viewBox="0 0 24 24">
+            <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.32c.67-.81 1.12-1.94 1-3.07-.96.04-2.13.64-2.82 1.45-.61.71-1.15 1.86-1.01 2.97 1.07.08 2.16-.54 2.83-1.35z"/>
+          </svg>
+          <span id="os-label" class="muted">iOS</span>
+        </div>
+        <strong id="ios-ver">Detecting...</strong>
+      </div>
+
+      <div class="row">
+        <div class="row-left">
+          <svg class="neon-icon" viewBox="0 0 24 24">
+            <path d="M16 1H8C6.34 1 5 2.34 5 4v16c0 1.66 1.34 3 3 3h8c1.66 0 3-1.34 3-3V4c0-1.66-1.34-3-3-3zm-2 20h-4v-1h4v1zm3.25-3H6.75V4h10.5v14z"/>
+          </svg>
+          <span class="muted">Device</span>
+        </div>
+        <strong id="device-model">Detecting...</strong>
+      </div>
+
+      <div class="row">
+        <div class="row-left">
+          <svg class="support-icon" viewBox="0 0 24 24">
+            <path d="M23 12l-2.44-2.79.34-3.69-3.61-.82-1.89-3.2L12 3 8.6 1.4 6.71 4.6l-3.61.82.34 3.69L1 12l2.44 2.79-.34 3.69 3.61.82 1.89 3.2L12 21l3.4 1.6 1.89-3.2 3.61-.82-.34-3.69L23 12zm-12.91 4.72l-3.8-3.81 1.48-1.48 2.32 2.33 5.85-5.87 1.48 1.48-7.33 7.35z"/>
+          </svg>
+          <span class="muted">Support</span>
+        </div>
+        <div><span id="support-status" class="badge-supported">SUPPORTED ✓</span></div>
+      </div>
+    </div>
+
+    <div class="sec-bar">
+      <span class="l">PATCH OPTIONS</span>
+      <span class="r">SELECT TO ENABLE</span>
+    </div>
+
+    <div class="grid">
+      <div class="card neon-shine" onclick="toggleOpt(this)">
+        <div class="top"><span class="state">OFF</span></div>
+        <div class="name">Aim Drag</div>
+        <div class="tag">FREE FIRE • NORMAL</div>
+        <div class="foot"><span class="dot"></span> <span>ACTIVATE PATCH</span></div>
+      </div>
+      <div class="card neon-shine" onclick="toggleOpt(this)">
+        <div class="top"><span class="state">OFF</span></div>
+        <div class="name">Aim Neck</div>
+        <div class="tag">FREE FIRE • NORMAL</div>
+        <div class="foot"><span class="dot"></span> <span>ACTIVATE PATCH</span></div>
+      </div>
+      <div class="card neon-shine" onclick="toggleOpt(this)">
+        <div class="top"><span class="state">OFF</span></div>
+        <div class="name">Antenna</div>
+        <div class="tag">FREE FIRE • NORMAL</div>
+        <div class="foot"><span class="dot"></span> <span>ACTIVATE PATCH</span></div>
+      </div>
+      <div class="card neon-shine" onclick="toggleOpt(this)">
+        <div class="top"><span class="state">OFF</span></div>
+        <div class="name">144 FPS</div>
+        <div class="tag">FREE FIRE • NORMAL</div>
+        <div class="foot"><span class="dot"></span> <span>ACTIVATE PATCH</span></div>
+      </div>
+      <div class="card neon-shine" onclick="toggleOpt(this)">
+        <div class="top"><span class="state">OFF</span></div>
+        <div class="name">Aim Body</div>
+        <div class="tag">FREE FIRE • NORMAL</div>
+        <div class="foot"><span class="dot"></span> <span>ACTIVATE PATCH</span></div>
+      </div>
+      <div class="card neon-shine" onclick="toggleOpt(this)">
+        <div class="top"><span class="state">OFF</span></div>
+        <div class="name">Mod Skin</div>
+        <div class="tag">FREE FIRE • NORMAL</div>
+        <div class="foot"><span class="dot"></span> <span>ACTIVATE PATCH</span></div>
+      </div>
+      <div class="card neon-shine" onclick="toggleOpt(this)">
+        <div class="top"><span class="state">OFF</span></div>
+        <div class="name">Magic</div>
+        <div class="tag">FREE FIRE • NORMAL</div>
+        <div class="foot"><span class="dot"></span> <span>ACTIVATE PATCH</span></div>
+      </div>
+    </div>
+
+    <div class="ready-note">
+      <span class="ready-dot"></span>
+      <span>READY — ENABLE PATCHES MANUALLY</span>
+    </div>
+
+    <div class="section-label">
+      <span>LAUNCH GAME</span>
+    </div>
+
+    <div class="grid">
+      <div id="btn-launch-ff" class="launch-card neon-shine" role="button" tabindex="0">
+        <div class="launch-icon">↗</div>
+        <div class="launch-title">FF NORMAL</div>
+        <div class="launch-sub">Free Fire Normal</div>
+      </div>
+      <div class="launch-card locked neon-shine">
+        <div class="launch-icon">🔒</div>
+        <div class="launch-title">FF MAX</div>
+        <div class="launch-sub locked-txt">Locked • Coming Soon</div>
+      </div>
+    </div>
+
+    <button type="button" class="btn-clean neon-shine" onclick="showIOSAlert('Cache & Temp cleaned!', '')">Clean Cache &amp; Temp</button>
+
+    <div class="pill neon-shine">
+      <span style="color:var(--ok);">● SYSTEM READY</span>
+      <span id="status-mode-label" style="color:var(--cyan-bright);">SAMIR PROGRAMMER • READY</span>
+    </div>
+
+    <div class="bottom-brand-block">
+      <div class="bottom-brand-main">SAMIR TRY HACK ME</div>
+      <div class="bottom-brand-sub">OWNER CHANNEL</div>
+      <a href="https://t.me/zetrdv" target="_blank" rel="noopener" class="bottom-channel-btn neon-shine">
+        <svg class="tg-svg" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/>
+        </svg>
+        <span>OWNER CHANNEL</span>
+      </a>
+    </div>
+
+    <div class="footer-credit">𝑆𝑎𝑚𝑖𝑟 | 𝑅𝑒𝑑𝑇𝑒𝑎𝑚</div>
+  </div>
+
+<script>
+  (function () {
+    "use strict";
+
+    const LOGO_SRC = 'https://i.ibb.co/bjMRqpvx/0xzth1-profile-photo-2026-12-22-18-19-34.png';
+    const PRIMARY_KEY = "SAMIR-BTCWN-ACIWCM";
+    const LEGACY_KEY = atob("WkVUUkRWLURVS1hFWS1RSU5BUE4=");
+    const MAX_ATTEMPTS = 5;
+    const LOCKOUT_MS = 7000;
+
+    const FF_SCHEMES = ["freefire://", "com.dts.freefireth://"];
+    const FF_STORE_URL = "https://apps.apple.com/app/garena-free-fire/id1300146617";
+    const FF_STORE_NATIVE = "itms-apps://apps.apple.com/app/id1300146617";
+
+    let failedAttempts = 0;
+    let lockoutUntil = 0;
+    let focusKeyOnClose = false;
+    let closeTimer = null;
+    let launchTimer = null;
+    let isLaunching = false;
+    let currentLogoSrc = "";
+
+    function renderLogos(src) {
+      const targetSrc = (src || LOGO_SRC || "").trim();
+      if (targetSrc === currentLogoSrc) return;
+      currentLogoSrc = targetSrc;
+
+      document.querySelectorAll("[data-logo-slot]").forEach(slot => {
+        if (!targetSrc) {
+          slot.innerHTML = '<div class="logo-fallback">SJ</div>';
+          return;
+        }
+
+        const img = document.createElement("img");
+        img.className = "logo-img";
+        img.alt = "SAMIR JAKOUBI Logo";
+        img.decoding = "sync";
+        img.fetchPriority = "high";
+        img.crossOrigin = "anonymous";
+        img.src = targetSrc;
+        img.onerror = function () {
+          slot.innerHTML = '<div class="logo-fallback">SJ</div>';
+        };
+        slot.replaceChildren(img);
+      });
+    }
+
+    window.setLogoImage = function (src) {
+      renderLogos(src);
+    };
+
+    document.addEventListener("contextmenu", e => e.preventDefault());
+    document.addEventListener("dragstart", e => e.preventDefault());
+
+    function checkInternet() {
+      const screen = document.getElementById("offline-screen");
+      if (!screen) return;
+      screen.classList.toggle("show", !navigator.onLine);
+    }
+    window.addEventListener("online", checkInternet);
+    window.addEventListener("offline", checkInternet);
+    checkInternet();
+
+    function constantTimeEquals(a, b) {
+      if (typeof a !== "string" || typeof b !== "string") return false;
+      const len = Math.max(a.length, b.length);
+      let diff = a.length ^ b.length;
+      for (let i = 0; i < len; i++) {
+        diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+      }
+      return diff === 0;
+    }
+
+    window.showIOSAlert = function (title, msg, shouldFocusKey, customActions) {
+      clearTimeout(closeTimer);
+      focusKeyOnClose = Boolean(shouldFocusKey);
+
+      const backdrop = document.getElementById("alert-backdrop");
+      const titleEl = document.getElementById("alert-title");
+      const msgEl = document.getElementById("alert-msg");
+      const actionsEl = document.getElementById("alert-actions");
+
+      titleEl.textContent = title || "";
+      msgEl.textContent = msg || "";
+      msgEl.style.display = msg ? "block" : "none";
+
+      const buttons = Array.isArray(customActions) && customActions.length
+        ? customActions
+        : [{ label: "OK", onClick: () => closeAlert() }];
+
+      const frag = document.createDocumentFragment();
+      buttons.forEach(btn => {
+        const el = document.createElement("button");
+        el.type = "button";
+        el.className = "ios-default-btn";
+        el.textContent = btn.label;
+        el.onclick = () => {
+          if (typeof btn.onClick === "function") btn.onClick();
+        };
+        frag.appendChild(el);
+      });
+      actionsEl.replaceChildren(frag);
+
+      backdrop.classList.remove("closing");
+      backdrop.classList.add("show");
+    };
+
+    function trySchemeViaIframe(scheme) {
+      try {
+        const iframe = document.createElement("iframe");
+        iframe.style.display = "none";
+        iframe.src = scheme;
+        document.body.appendChild(iframe);
+        setTimeout(() => {
+          if (iframe && iframe.parentNode) iframe.parentNode.removeChild(iframe);
+        }, 400);
+      } catch (e) {}
+    }
+
+    function openAppStoreDirect() {
+      try {
+        window.location.href = FF_STORE_NATIVE;
+      } catch (e) {}
+      setTimeout(() => {
+        try {
+          window.location.assign(FF_STORE_URL);
+        } catch (err) {
+          window.location.href = FF_STORE_URL;
+        }
+      }, 140);
+    }
+
+    window.launchFreeFire = function (e) {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      if (isLaunching) return;
+      isLaunching = true;
+      clearTimeout(launchTimer);
+
+      try {
+        if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.launchGame) {
+          window.webkit.messageHandlers.launchGame.postMessage({ bundleId: "com.dts.freefireth" });
+          setTimeout(() => { isLaunching = false; }, 350);
+          return;
+        }
+      } catch (err) {}
+
+      let leftPage = false;
+      const onHide = () => {
+        if (document.hidden) {
+          leftPage = true;
+          clearTimeout(launchTimer);
+          isLaunching = false;
+        }
+      };
+      document.addEventListener("visibilitychange", onHide, { once: true });
+
+      trySchemeViaIframe(FF_SCHEMES[0]);
+      setTimeout(() => {
+        if (!leftPage) trySchemeViaIframe(FF_SCHEMES[1]);
+      }, 90);
+
+      launchTimer = setTimeout(() => {
+        document.removeEventListener("visibilitychange", onHide);
+        isLaunching = false;
+        if (!leftPage) {
+          openAppStoreDirect();
+        }
+      }, 300);
+    };
+
+    window.unlockPanel = function () {
+      checkInternet();
+      if (!navigator.onLine) return;
+
+      const now = Date.now();
+      if (now < lockoutUntil) {
+        showIOSAlert("Too many attempts", "Please wait", true);
+        return;
+      }
+
+      const input = document.getElementById("access-key").value.trim();
+      const valid = constantTimeEquals(input, PRIMARY_KEY) || constantTimeEquals(input, LEGACY_KEY);
+
+      if (!valid) {
+        failedAttempts += 1;
+        if (failedAttempts >= MAX_ATTEMPTS) {
+          lockoutUntil = Date.now() + LOCKOUT_MS;
+          failedAttempts = 0;
+          showIOSAlert("Too many attempts", "Please wait", true);
+          return;
+        }
+        showIOSAlert("Incorrect Access Key", "The access key is not valid. Please try again.", true);
+        return;
+      }
+
+      failedAttempts = 0;
+      lockoutUntil = 0;
+      document.getElementById("login-screen").style.display = "none";
+      document.getElementById("main-app").style.display = "block";
+    };
+
+    window.closeAlert = function () {
+      const backdrop = document.getElementById("alert-backdrop");
+      backdrop.classList.add("closing");
+      clearTimeout(closeTimer);
+      closeTimer = setTimeout(() => {
+        backdrop.classList.remove("show");
+        backdrop.classList.remove("closing");
+        if (focusKeyOnClose) {
+          focusKeyOnClose = false;
+          const keyInput = document.getElementById("access-key");
+          if (keyInput && document.getElementById("login-screen").style.display !== "none") {
+            keyInput.focus();
+          }
+        }
+      }, 30);
+    };
+
+    window.toggleOpt = function (card) {
+      if (!card) return;
+      card.classList.toggle("active");
+      const active = card.classList.contains("active");
+      const stateEl = card.querySelector(".state");
+      if (stateEl) stateEl.textContent = active ? "ON" : "OFF";
+    };
+
+    const DeviceDetector = (function () {
+      function getWebGLRenderer() {
+        try {
+          const canvas = document.createElement("canvas");
+          const gl = canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
+          if (!gl) return "";
+          const ext = gl.getExtension("WEBGL_debug_renderer_info");
+          return ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || "") : "";
+        } catch (e) {
+          return "";
+        }
+      }
+
+      function getBrowserName(ua) {
+        if (/Edg\//i.test(ua)) return "Edge";
+        if (/OPR\//i.test(ua) || /Opera/i.test(ua)) return "Opera";
+        if (/Brave/i.test(ua)) return "Brave";
+        if (/CriOS/i.test(ua) || /Chrome\//i.test(ua)) return "Chrome";
+        if (/FxiOS/i.test(ua) || /Firefox\//i.test(ua)) return "Firefox";
+        if (/Safari\//i.test(ua) && !/Chrome|Chromium|Android/i.test(ua)) return "Safari";
+        return "Browser";
+      }
+
+      function detectAppleModel(key, isIPad, renderer) {
+        if (isIPad) {
+          const ipadMap = {
+            "768x1024@2": "iPad (9th Gen / Air)",
+            "810x1080@2": "iPad (9th Gen)",
+            "820x1180@2": "iPad Air (4th/5th Gen)",
+            "834x1194@2": "iPad Pro 11\"",
+            "1024x1366@2": "iPad Pro 12.9\""
+          };
+          return ipadMap[key] || "iPad";
+        }
+
+        const iphoneMap = {
+          "320x568@2": "iPhone SE",
+          "375x667@2": "iPhone 8",
+          "414x736@3": "iPhone 8 Plus",
+          "375x812@3": "iPhone XS",
+          "414x896@2": "iPhone XR",
+          "414x896@3": "iPhone 11 Pro Max",
+          "390x844@3": "iPhone 14",
+          "428x926@3": "iPhone 14 Plus",
+          "393x852@3": "iPhone 16",
+          "430x932@3": "iPhone 16 Plus",
+          "402x874@3": "iPhone 16 Pro",
+          "440x956@3": "iPhone 16 Pro Max"
+        };
+
+        if (key === "375x812@3" && /Apple A11/i.test(renderer)) return "iPhone X";
+        if (key === "414x896@2" && /A13/i.test(renderer)) return "iPhone 11";
+        if (key === "390x844@3" && /A15/i.test(renderer)) return "iPhone 13 / 14";
+        if (key === "390x844@3" && /A16/i.test(renderer)) return "iPhone 16e";
+        if (key === "393x852@3" && /A17/i.test(renderer)) return "iPhone 15 Pro";
+        if (key === "430x932@3" && /A17/i.test(renderer)) return "iPhone 15 Pro Max";
+        return iphoneMap[key] || "iPhone";
+      }
+
+      function detectSync() {
+        const ua = navigator.userAgent || "";
+        const platform = navigator.platform || "";
+        const renderer = getWebGLRenderer();
+        const browser = getBrowserName(ua);
+
+        const isIPadUA = /iPad/i.test(ua);
+        const isTouchMac = platform === "MacIntel" && (navigator.maxTouchPoints || 0) > 1;
+        const isIPhoneUA = /iPhone|iPod/i.test(ua);
+        const isAppleMobile = isIPhoneUA || isIPadUA || isTouchMac;
+
+        const w = Math.min(window.screen.width || 0, window.screen.height || 0);
+        const h = Math.max(window.screen.width || 0, window.screen.height || 0);
+        const dpr = Number((window.devicePixelRatio || 1).toFixed(2));
+        const key = `${w}x${h}@${Math.round(dpr)}`;
+
+        if (isAppleMobile) {
+          const osMatch = ua.match(/(?:iPhone|CPU)\s+OS\s+([\d_]+)/i) || ua.match(/Version\/([\d.]+).*Safari/i);
+          const osVer = osMatch && osMatch[1] ? "iOS " + osMatch[1].replace(/_/g, ".") : "iOS";
+          const model = detectAppleModel(key, isIPadUA || isTouchMac, renderer);
+          return {
+            family: "apple",
+            osLabel: isIPadUA || isTouchMac ? "iPadOS" : "iOS",
+            osVersion: osVer,
+            device: model
+          };
+        }
+
+        if (/Android/i.test(ua)) {
+          const verMatch = ua.match(/Android\s+([\d.]+)/i);
+          const osVer = verMatch ? "Android " + verMatch[1] : "Android";
+          const devMatch = ua.match(/;\s*([^;)]+)\s+Build/i);
+          let model = devMatch ? devMatch[1].trim().split("/")[0].trim() : "Android Device";
+          if (/Tablet|Pad/i.test(ua) && !/Mobile/i.test(ua)) model += " Tablet";
+          return {
+            family: "android",
+            osLabel: "Android",
+            osVersion: osVer,
+            device: model
+          };
+        }
+
+        if (/Windows NT/i.test(ua)) {
+          const winMap = {
+            "10.0": "Windows 10/11",
+            "6.3": "Windows 8.1",
+            "6.2": "Windows 8",
+            "6.1": "Windows 7"
+          };
+          const m = ua.match(/Windows NT\s+([\d.]+)/i);
+          const winVer = m && winMap[m[1]] ? winMap[m[1]] : "Windows";
+          const gpu = renderer ? renderer.replace(/ANGLE \(([^,]+),.*/i, "$1").trim() : "";
+          return {
+            family: "desktop",
+            osLabel: "OS",
+            osVersion: winVer,
+            device: gpu ? `PC • ${gpu}` : `Desktop (${browser})`
+          };
+        }
+
+        if (/Mac OS X|Macintosh/i.test(ua)) {
+          const m = ua.match(/Mac OS X\s+([\d_]+)/i);
+          const macVer = m && m[1] ? "macOS " + m[1].replace(/_/g, ".") : "macOS";
+          const chip = /Apple M\d|Apple GPU/i.test(renderer) ? "Apple Silicon" : "Intel Mac";
+          return {
+            family: "desktop",
+            osLabel: "OS",
+            osVersion: macVer,
+            device: `Mac • ${chip}`
+          };
+        }
+
+        if (/Linux|X11/i.test(ua)) {
+          const distro = /CrOS/i.test(ua) ? "ChromeOS" : "Linux";
+          return {
+            family: "desktop",
+            osLabel: "OS",
+            osVersion: distro,
+            device: `Desktop (${browser})`
+          };
+        }
+
+        return {
+          family: "unknown",
+          osLabel: "OS",
+          osVersion: "Unknown",
+          device: browser
+        };
+      }
+
+      async function detectWithHints() {
+        const base = detectSync();
+        try {
+          if (navigator.userAgentData && typeof navigator.userAgentData.getHighEntropyValues === "function") {
+            const hints = await navigator.userAgentData.getHighEntropyValues([
+              "model",
+              "platform",
+              "platformVersion"
+            ]);
+            if (hints.platform) {
+              const p = String(hints.platform);
+              const v = hints.platformVersion ? ` ${hints.platformVersion}` : "";
+              if (/windows/i.test(p)) {
+                const major = parseInt(String(hints.platformVersion || "0").split(".")[0], 10);
+                base.osVersion = major >= 13 ? "Windows 11" : "Windows 10";
+                base.osLabel = "OS";
+              } else if (/android/i.test(p)) {
+                base.osLabel = "Android";
+                base.osVersion = `Android${v}`;
+              } else if (/macos/i.test(p)) {
+                base.osLabel = "OS";
+                base.osVersion = `macOS${v}`;
+              }
+            }
+            if (hints.model && hints.model.trim()) {
+              base.device = hints.model.trim();
+            }
+          }
+        } catch (e) {}
+        return base;
+      }
+
+      return { detectSync, detectWithHints };
+    })();
+
+    function applyDetectedDeviceInfo(overrideModel, overrideIOS, overrideOsLabel) {
+      const info = DeviceDetector.detectSync();
+      const model = (overrideModel || info.device || "Unknown").toString().split("/")[0].trim();
+      const ios = (overrideIOS || info.osVersion || "Unknown").toString().trim();
+      const osLabel = (overrideOsLabel || info.osLabel || "OS").toString().trim();
+
+      const modelEl = document.getElementById("device-model");
+      const iosEl = document.getElementById("ios-ver");
+      const osLabelEl = document.getElementById("os-label");
+
+      if (modelEl) modelEl.textContent = model;
+      if (iosEl) iosEl.textContent = ios;
+      if (osLabelEl) osLabelEl.textContent = osLabel;
+    }
+
+    window.__SET_DEVICE_INFO__ = function (payload) {
+      if (!payload || typeof payload !== "object") return;
+      applyDetectedDeviceInfo(payload.model, payload.ios, payload.osLabel);
+    };
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      document.documentElement.lang = "en";
+      document.documentElement.dir = "ltr";
+      document.body.setAttribute("data-theme", "blue");
+      renderLogos(LOGO_SRC);
+      applyDetectedDeviceInfo();
+      checkInternet();
+
+      const keyInput = document.getElementById("access-key");
+      if (keyInput) {
+        keyInput.addEventListener("keydown", e => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            window.unlockPanel();
+          }
+        });
+      }
+
+      const refined = await DeviceDetector.detectWithHints();
+      applyDetectedDeviceInfo(refined.device, refined.osVersion, refined.osLabel);
+
+      const launchBtn = document.getElementById("btn-launch-ff");
+      if (launchBtn) {
+        launchBtn.addEventListener("click", window.launchFreeFire);
+      }
+    });
+  })();
+</script>
+</body>
+</html>
